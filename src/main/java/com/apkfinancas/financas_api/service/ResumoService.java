@@ -1,6 +1,7 @@
 package com.apkfinancas.financas_api.service;
 
 import com.apkfinancas.financas_api.dto.ContaResponse;
+import com.apkfinancas.financas_api.dto.EntradaResponse;
 import com.apkfinancas.financas_api.dto.GastoResponse;
 import com.apkfinancas.financas_api.dto.ResumoMensalResponse;
 import com.apkfinancas.financas_api.dto.ResumoMensalResponse.TotalPorCategoria;
@@ -24,6 +25,7 @@ public class ResumoService {
 
     private final GastoService gastos;
     private final ContaService contas;
+    private final EntradaService entradas;
 
     @Transactional(readOnly = true)
     public ResumoMensalResponse resumo(Long usuarioId, YearMonth mes) {
@@ -41,12 +43,16 @@ public class ResumoService {
                 .sorted(Comparator.comparing(TotalPorCategoria::total).reversed())
                 .toList();
 
+        BigDecimal totalEntradas = soma(entradas.listar(usuarioId, mes).stream().map(EntradaResponse::valor).toList());
+
         List<ContaResponse> abertas = contas.listar(usuarioId, true);
         BigDecimal totalAberto = soma(abertas.stream().map(ContaResponse::valor).toList());
 
         return new ResumoMensalResponse(
                 mes,
+                totalEntradas,
                 total,
+                totalEntradas.subtract(total),
                 categorias,
                 totalAberto,
                 abertas.size(),

@@ -15,7 +15,7 @@ spring:
         instructions: >
           Ferramentas do app de finanças pessoais do usuário. Valores em reais (BRL),
           datas no formato AAAA-MM-DD e meses no formato AAAA-MM. Use resumo_do_mes
-          para visão geral, adicionar_gasto para lançar despesas e contas_a_vencer
+          para visão geral, adicionar_gasto para lançar despesas, adicionar_entrada para dinheiro recebido e contas_a_vencer
           para lembrar o usuário de pagamentos.
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/financas}

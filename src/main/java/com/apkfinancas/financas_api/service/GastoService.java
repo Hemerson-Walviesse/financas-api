@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -28,10 +29,18 @@ public class GastoService {
                 .toList();
     }
 
+    /** Idempotente quando vem chaveExterna: a mesma notificação nunca vira dois gastos. */
     @Transactional
     public GastoResponse criar(Long usuarioId, GastoRequest req) {
+        Optional<Gasto> existente = req.chaveExterna() == null || req.chaveExterna().isBlank()
+                ? Optional.empty()
+                : repo.findFirstByUsuarioIdAndChaveExterna(usuarioId, req.chaveExterna());
+        if (existente.isPresent()) {
+            return GastoResponse.from(existente.get());
+        }
         Gasto g = new Gasto();
         g.setUsuario(usuarios.referencia(usuarioId));
+        g.setChaveExterna(req.chaveExterna());
         aplicar(usuarioId, g, req);
         return GastoResponse.from(repo.save(g));
     }
@@ -57,6 +66,9 @@ public class GastoService {
         g.setDescricao(req.descricao().trim());
         g.setValor(req.valor());
         g.setData(req.data());
-        g.setCategoria(categorias.buscarOpcional(usuarioId, req.categoriaId()));
+        Long categoriaId = req.categoriaId() != null
+                ? req.categoriaId()
+                : categorias.buscarOuCriarPorNome(usuarioId, req.categoriaNome());
+        g.setCategoria(categorias.buscarOpcional(usuarioId, categoriaId));
     }
 }

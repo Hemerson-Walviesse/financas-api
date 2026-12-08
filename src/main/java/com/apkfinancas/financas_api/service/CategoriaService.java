@@ -7,6 +7,7 @@ import com.apkfinancas.financas_api.exception.RecursoNaoEncontradoException;
 import com.apkfinancas.financas_api.model.Categoria;
 import com.apkfinancas.financas_api.repository.CategoriaRepository;
 import com.apkfinancas.financas_api.repository.ContaRepository;
+import com.apkfinancas.financas_api.repository.EntradaRepository;
 import com.apkfinancas.financas_api.repository.GastoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ public class CategoriaService {
     private final CategoriaRepository repo;
     private final ContaRepository contas;
     private final GastoRepository gastos;
+    private final EntradaRepository entradas;
     private final UsuarioService usuarios;
 
     @Transactional(readOnly = true)
@@ -48,8 +50,8 @@ public class CategoriaService {
     @Transactional
     public void excluir(Long usuarioId, Long id) {
         Categoria c = buscar(usuarioId, id);
-        if (contas.existsByCategoriaId(id) || gastos.existsByCategoriaId(id)) {
-            throw new ConflitoException("Categoria em uso por contas ou gastos");
+        if (contas.existsByCategoriaId(id) || gastos.existsByCategoriaId(id) || entradas.existsByCategoriaId(id)) {
+            throw new ConflitoException("Categoria em uso por contas, gastos ou entradas");
         }
         repo.delete(c);
     }

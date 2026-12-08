@@ -3,11 +3,14 @@ package com.apkfinancas.financas_api.mcp;
 import com.apkfinancas.financas_api.dto.CategoriaResponse;
 import com.apkfinancas.financas_api.dto.ContaRequest;
 import com.apkfinancas.financas_api.dto.ContaResponse;
+import com.apkfinancas.financas_api.dto.EntradaRequest;
+import com.apkfinancas.financas_api.dto.EntradaResponse;
 import com.apkfinancas.financas_api.dto.GastoRequest;
 import com.apkfinancas.financas_api.dto.GastoResponse;
 import com.apkfinancas.financas_api.dto.ResumoMensalResponse;
 import com.apkfinancas.financas_api.service.CategoriaService;
 import com.apkfinancas.financas_api.service.ContaService;
+import com.apkfinancas.financas_api.service.EntradaService;
 import com.apkfinancas.financas_api.service.GastoService;
 import com.apkfinancas.financas_api.service.ResumoService;
 import com.apkfinancas.financas_api.util.Datas;
@@ -33,9 +36,10 @@ public class FinancasTools {
     private final GastoService gastos;
     private final ContaService contas;
     private final CategoriaService categorias;
+    private final EntradaService entradas;
 
     @McpTool(name = "resumo_do_mes",
-            description = "Resumo financeiro de um mês: total gasto, gastos por categoria, contas em aberto e as que vencem nos próximos 7 dias.")
+            description = "Resumo financeiro de um mês: total que entrou, total gasto, saldo, gastos por categoria, contas em aberto e as que vencem nos próximos 7 dias.")
     public ResumoMensalResponse resumoDoMes(
             @McpToolParam(description = "Mês no formato AAAA-MM. Se omitido, usa o mês atual.", required = false) String mes) {
         return resumo.resumo(UsuarioAtual.id(), mes(mes));
@@ -56,7 +60,23 @@ public class FinancasTools {
             @McpToolParam(description = "Nome da categoria, ex.: 'Mercado'", required = false) String categoria) {
         Long uid = UsuarioAtual.id();
         Long categoriaId = categorias.buscarOuCriarPorNome(uid, categoria);
-        return gastos.criar(uid, new GastoRequest(descricao, valor, data(data), categoriaId));
+        return gastos.criar(uid, new GastoRequest(descricao, valor, data(data), categoriaId, null, null));
+    }
+
+    @McpTool(name = "listar_entradas", description = "Lista o dinheiro que entrou em um mês (salário, Pix recebido, etc.).")
+    public List<EntradaResponse> listarEntradas(
+            @McpToolParam(description = "Mês no formato AAAA-MM. Se omitido, usa o mês atual.", required = false) String mes) {
+        return entradas.listar(UsuarioAtual.id(), mes(mes));
+    }
+
+    @McpTool(name = "adicionar_entrada",
+            description = "Lança uma entrada de dinheiro (salário, Pix recebido, freela...). Se a categoria não existir, ela é criada.")
+    public EntradaResponse adicionarEntrada(
+            @McpToolParam(description = "Descrição curta, ex.: 'Salário', 'Pix do João'", required = true) String descricao,
+            @McpToolParam(description = "Valor em reais, positivo", required = true) BigDecimal valor,
+            @McpToolParam(description = "Data no formato AAAA-MM-DD. Se omitida, usa hoje.", required = false) String data,
+            @McpToolParam(description = "Nome da categoria, ex.: 'Salário'", required = false) String categoria) {
+        return entradas.criar(UsuarioAtual.id(), new EntradaRequest(descricao, valor, data(data), null, categoria, null));
     }
 
     @McpTool(name = "listar_contas", description = "Lista as contas a pagar do usuário.")

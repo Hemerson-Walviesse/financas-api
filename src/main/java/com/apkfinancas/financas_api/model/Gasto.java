@@ -26,4 +26,8 @@ public class Gasto {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Usuario usuario;
+
+    /** Identificador vindo de fora (ex.: notificação do banco). Evita lançar o mesmo gasto duas vezes. */
+    @Column(length = 100)
+    private String chaveExterna;
 }

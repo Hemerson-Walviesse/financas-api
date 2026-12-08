@@ -6,7 +6,10 @@ import java.util.List;
 
 public record ResumoMensalResponse(
         YearMonth mes,
+        BigDecimal totalEntradas,
         BigDecimal totalGastos,
+        /** entradas - gastos do mês (negativo = gastou mais do que entrou) */
+        BigDecimal saldo,
         List<TotalPorCategoria> gastosPorCategoria,
         BigDecimal totalContasEmAberto,
         int quantidadeContasEmAberto,

@@ -11,4 +11,5 @@ public interface GastoRepository extends JpaRepository<Gasto, Long> {
     List<Gasto> findByUsuarioIdAndDataBetweenOrderByData(Long usuarioId, LocalDate de, LocalDate ate);
     Optional<Gasto> findByIdAndUsuarioId(Long id, Long usuarioId);
     boolean existsByCategoriaId(Long categoriaId);
+    Optional<Gasto> findFirstByUsuarioIdAndChaveExterna(Long usuarioId, String chaveExterna);
 }
