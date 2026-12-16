@@ -26,6 +26,7 @@ public class ResumoService {
     private final GastoService gastos;
     private final ContaService contas;
     private final EntradaService entradas;
+    private final SaldoService saldos;
 
     @Transactional(readOnly = true)
     public ResumoMensalResponse resumo(Long usuarioId, YearMonth mes) {
@@ -48,6 +49,10 @@ public class ResumoService {
         List<ContaResponse> abertas = contas.listar(usuarioId, true);
         BigDecimal totalAberto = soma(abertas.stream().map(ContaResponse::valor).toList());
 
+        BigDecimal saldoAnterior = saldos.saldoNoFimDo(usuarioId, mes.atDay(1).minusDays(1));
+        BigDecimal saldoFinal = saldos.saldoNoFimDo(usuarioId, mes.atEndOfMonth());
+        var inicial = saldos.buscar(usuarioId);
+
         return new ResumoMensalResponse(
                 mes,
                 totalEntradas,
@@ -56,7 +61,11 @@ public class ResumoService {
                 categorias,
                 totalAberto,
                 abertas.size(),
-                contas.proximas(usuarioId, 7));
+                contas.proximas(usuarioId, 7),
+                saldoAnterior,
+                saldoFinal,
+                inicial.valor(),
+                inicial.data());
     }
 
     private static BigDecimal soma(List<BigDecimal> valores) {

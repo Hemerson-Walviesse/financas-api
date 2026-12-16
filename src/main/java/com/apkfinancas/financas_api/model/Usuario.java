@@ -3,7 +3,9 @@ package com.apkfinancas.financas_api.model;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "usuarios")
@@ -26,4 +28,13 @@ public class Usuario {
 
     @CreationTimestamp
     private Instant criadoEm;
+
+    /**
+     * Saldo real da conta no fim do dia {@link #dataSaldoInicial}. É o ponto de partida para
+     * calcular o saldo de cada mês, já que os lançamentos começam no meio da história da conta.
+     */
+    @Column(precision = 12, scale = 2)
+    private BigDecimal saldoInicial;
+
+    private LocalDate dataSaldoInicial;
 }

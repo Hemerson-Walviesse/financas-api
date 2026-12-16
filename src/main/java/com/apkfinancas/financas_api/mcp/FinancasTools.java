@@ -39,7 +39,7 @@ public class FinancasTools {
     private final EntradaService entradas;
 
     @McpTool(name = "resumo_do_mes",
-            description = "Resumo financeiro de um mês: total que entrou, total gasto, saldo, gastos por categoria, contas em aberto e as que vencem nos próximos 7 dias.")
+            description = "Resumo financeiro de um mês: total que entrou, total gasto, saldo do mês, saldo que veio do mês anterior (saldoAnterior), saldo da conta no fim do mês (saldoFinal), gastos por categoria, contas em aberto e as que vencem nos próximos 7 dias.")
     public ResumoMensalResponse resumoDoMes(
             @McpToolParam(description = "Mês no formato AAAA-MM. Se omitido, usa o mês atual.", required = false) String mes) {
         return resumo.resumo(UsuarioAtual.id(), mes(mes));
