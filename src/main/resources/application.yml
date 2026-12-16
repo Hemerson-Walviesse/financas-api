@@ -24,6 +24,15 @@ spring:
     hikari:
       # Poucas conexões: o plano grátis do Neon tem limite
       maximum-pool-size: 5
+      # O Neon grátis desliga depois de 5 min sem uso e derruba as conexões abertas.
+      # Pool vazio quando parado: nenhuma conexão "morta" sobra para a próxima chamada,
+      # e o Neon pode dormir (sem gastar as horas grátis). Ele acorda em menos de 1 s.
+      minimum-idle: 0
+      idle-timeout: 120000
+      max-lifetime: 240000
+      # Tempo para o Neon acordar e aceitar a conexão
+      connection-timeout: 20000
+      validation-timeout: 5000
   jpa:
     hibernate:
       ddl-auto: update
